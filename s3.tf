@@ -1,8 +1,8 @@
 locals {
-  bucket_name = "${var.bucket_name_prefix}-${lower(var.environment)}"
+  bucket_name = "${var.bucket_name_prefix}-${lower(var.ENVIRONMENT)}"
 
   common_tags = merge(var.tags, {
-    Environment = var.environment
+    Environment = var.ENVIRONMENT
   })
 }
 
@@ -48,7 +48,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   depends_on = [aws_s3_bucket_versioning.this]
 
   rule {
-    id     = "glacier-transition-${var.environment}"
+    id     = "glacier-transition-${var.ENVIRONMENT}"
     status = "Enabled"
 
     filter {}

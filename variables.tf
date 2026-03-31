@@ -1,4 +1,4 @@
-variable "environment" {
+variable "ENVIRONMENT" {
   description = "The deployment environment name"
   type        = string
 }

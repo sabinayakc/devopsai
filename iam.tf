@@ -15,7 +15,7 @@ data "aws_iam_policy_document" "assume_role" {
 }
 
 resource "aws_iam_role" "s3_access_role" {
-  name               = "s3-access-role-${var.environment}"
+  name               = "s3-access-role-${var.ENVIRONMENT}"
   assume_role_policy = data.aws_iam_policy_document.assume_role.json
   tags               = var.tags
 }
@@ -54,7 +54,7 @@ data "aws_iam_policy_document" "s3_access" {
 }
 
 resource "aws_iam_policy" "s3_access" {
-  name        = "s3-access-policy-${var.environment}"
+  name        = "s3-access-policy-${var.ENVIRONMENT}"
   description = "Policy granting CRUD access to the ${local.bucket_name} S3 bucket"
   policy      = data.aws_iam_policy_document.s3_access.json
   tags        = var.tags
