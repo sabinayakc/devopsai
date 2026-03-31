@@ -1,5 +1,9 @@
 locals {
-  bucket_name = "${var.s3_bucket_name}-${var.environment}"
+  bucket_name = "${var.bucket_name_prefix}-${lower(var.environment)}"
+
+  common_tags = merge(var.tags, {
+    Environment = var.environment
+  })
 }
 
 # -----------------------------------------------------------------------------
@@ -7,7 +11,7 @@ locals {
 # -----------------------------------------------------------------------------
 resource "aws_s3_bucket" "this" {
   bucket = local.bucket_name
-  tags   = var.tags
+  tags   = local.common_tags
 }
 
 # -----------------------------------------------------------------------------
@@ -17,7 +21,7 @@ resource "aws_s3_bucket_versioning" "this" {
   bucket = aws_s3_bucket.this.id
 
   versioning_configuration {
-    status = "Enabled"
+    status = var.versioning_enabled ? "Enabled" : "Suspended"
   }
 }
 
@@ -36,7 +40,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
 }
 
 # -----------------------------------------------------------------------------
-# Lifecycle Rules
+# Lifecycle Rules — Glacier Transition
 # -----------------------------------------------------------------------------
 resource "aws_s3_bucket_lifecycle_configuration" "this" {
   bucket = aws_s3_bucket.this.id
@@ -44,18 +48,14 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   depends_on = [aws_s3_bucket_versioning.this]
 
   rule {
-    id     = "transition-to-standard-ia-${var.environment}"
+    id     = "glacier-transition-${var.environment}"
     status = "Enabled"
 
     filter {}
 
     transition {
-      days          = var.lifecycle_transition_days
-      storage_class = "STANDARD_IA"
-    }
-
-    noncurrent_version_expiration {
-      noncurrent_days = var.noncurrent_version_expiration_days
+      days          = var.lifecycle_glacier_transition_days
+      storage_class = "GLACIER"
     }
   }
 }

@@ -8,18 +8,18 @@ variable "aws_region" {
   type        = string
 }
 
-variable "s3_bucket_name" {
-  description = "Name of the S3 bucket for blob storage"
+variable "bucket_name_prefix" {
+  description = "Prefix for the S3 bucket name"
   type        = string
 }
 
-variable "lifecycle_transition_days" {
-  description = "Number of days before transitioning objects to STANDARD_IA storage class"
-  type        = number
+variable "versioning_enabled" {
+  description = "Enable versioning on the S3 bucket"
+  type        = bool
 }
 
-variable "noncurrent_version_expiration_days" {
-  description = "Number of days before expiring noncurrent object versions"
+variable "lifecycle_glacier_transition_days" {
+  description = "Number of days before transitioning objects to GLACIER storage class"
   type        = number
 }
 
