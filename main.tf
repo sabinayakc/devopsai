@@ -1,5 +1,5 @@
 locals {
-  bucket_name = "${var.bucket_name}-${var.ENVIRONMENT}"
+  bucket_name = "${var.bucket_name}-${lower(var.ENVIRONMENT)}"
 
   common_tags = merge(var.tags, {
     Environment = var.ENVIRONMENT
@@ -48,7 +48,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   depends_on = [aws_s3_bucket_versioning.this]
 
   rule {
-    id     = "transition-to-standard-ia-${var.ENVIRONMENT}"
+    id     = "transition-to-standard-ia-${lower(var.ENVIRONMENT)}"
     status = "Enabled"
 
     filter {}
