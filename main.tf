@@ -1,5 +1,5 @@
 locals {
-  bucket_name = "${var.bucket_name_prefix}-${lower(var.ENVIRONMENT)}"
+  bucket_name = "${var.bucket_name}-${var.ENVIRONMENT}"
 
   common_tags = merge(var.tags, {
     Environment = var.ENVIRONMENT
@@ -40,7 +40,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
 }
 
 # -----------------------------------------------------------------------------
-# Lifecycle Rules — Glacier Transition
+# Lifecycle Rules — Transition to Standard-IA
 # -----------------------------------------------------------------------------
 resource "aws_s3_bucket_lifecycle_configuration" "this" {
   bucket = aws_s3_bucket.this.id
@@ -48,14 +48,14 @@ resource "aws_s3_bucket_lifecycle_configuration" "this" {
   depends_on = [aws_s3_bucket_versioning.this]
 
   rule {
-    id     = "glacier-transition-${var.ENVIRONMENT}"
+    id     = "transition-to-standard-ia-${var.ENVIRONMENT}"
     status = "Enabled"
 
     filter {}
 
     transition {
-      days          = var.lifecycle_glacier_transition_days
-      storage_class = "GLACIER"
+      days          = var.lifecycle_transition_days
+      storage_class = "STANDARD_IA"
     }
   }
 }
@@ -70,4 +70,39 @@ resource "aws_s3_bucket_public_access_block" "this" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+# -----------------------------------------------------------------------------
+# Bucket Policy — Deny non-SSL (non-HTTPS) requests
+# -----------------------------------------------------------------------------
+data "aws_iam_policy_document" "deny_insecure_transport" {
+  statement {
+    sid    = "DenyNonSSLRequests"
+    effect = "Deny"
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    actions = ["s3:*"]
+
+    resources = [
+      aws_s3_bucket.this.arn,
+      "${aws_s3_bucket.this.arn}/*",
+    ]
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "this" {
+  bucket = aws_s3_bucket.this.id
+  policy = data.aws_iam_policy_document.deny_insecure_transport.json
+
+  depends_on = [aws_s3_bucket_public_access_block.this]
 }

@@ -1,19 +1,19 @@
-output "s3_bucket_id" {
-  description = "The ID of the S3 bucket"
-  value       = aws_s3_bucket.this.id
-}
-
-output "s3_bucket_arn" {
+output "bucket_arn" {
   description = "The ARN of the S3 bucket"
   value       = aws_s3_bucket.this.arn
 }
 
-output "s3_bucket_region" {
-  description = "The AWS region of the S3 bucket"
-  value       = aws_s3_bucket.this.region
+output "bucket_name" {
+  description = "The name of the S3 bucket"
+  value       = aws_s3_bucket.this.id
 }
 
-output "iam_role_arn" {
-  description = "The ARN of the S3 access IAM role"
-  value       = aws_iam_role.s3_access_role.arn
+output "bucket_domain_name" {
+  description = "The domain name of the S3 bucket"
+  value       = aws_s3_bucket.this.bucket_domain_name
+}
+
+output "bucket_regional_domain_name" {
+  description = "The regional domain name of the S3 bucket"
+  value       = aws_s3_bucket.this.bucket_regional_domain_name
 }
